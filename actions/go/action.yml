@@ -34,7 +34,7 @@ runs:
       run: echo "dir=$(head -n1 <<< "$MODULES" | awk '{print $2}')" >> "$GITHUB_OUTPUT"
 
     # go.mod's toolchain line is the only source of the version (Q15).
-    - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
         go-version-file: ${{ inputs.root }}/${{ steps.first.outputs.dir }}/go.mod
 

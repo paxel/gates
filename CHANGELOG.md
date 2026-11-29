@@ -4,16 +4,12 @@ All notable changes to gates are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [1.4.1]
+## [1.5.0]
 
-### Fixed
-
-- The OSV gate asks pub.dev up to three times when a licence lookup meets a network error, a
-  timeout or a server error, so a short blip no longer blocks every Pub package
-  ([gate-1056](https://github.com/paxel/gates/issues/73)).
-- The release template publishes to pub.dev only a version that is not there yet, so the tag
-  of the first version, published by hand, no longer fails the release
-  ([gate-1057](https://github.com/paxel/gates/issues/74)).
+### Internal
+- Actions the shared workflows and templates pin: actions/setup-go v7.0.0 → v7.1.0, astral-sh/setup-uv v10.3.3 → v10.4.0, google/osv-scanner-action v2.7.0 → v2.7.1, taiki-e/install-action v2.90.2 → v2.90.11, dart-lang/setup-dart v1.8.1 → v1.8.2, ossf/scorecard-action v2.5.0 → v2.6.0, github/codeql-action v4.39.3 → v4.39.5 ([gate-1058](https://github.com/paxel/gates/issues/78)).
+- gates' own workflows: SonarSource/sonarqube-scan-action v8.4.1 → v8.5.1, anchore/sbom-action v0.24.3 → v0.24.4 ([gate-1058](https://github.com/paxel/gates/issues/78)).
+- ruff 0.17.3 → 0.17.6, coverage 7.17.3 → 7.17.5 ([gate-1058](https://github.com/paxel/gates/issues/78)).
 
 ---
 
