@@ -125,7 +125,7 @@ reason = "Single maintainer: the ruleset blocks deletion and force-pushes and re
 [[checks]]
 id = "ruleset"
 group = "GitHub settings"
-label = "Ruleset on the default branch: no deletion, no force-push, pull request, required checks, 0 approvals"
+label = "Ruleset on the default branch: no deletion, no force-push, pull request, required checks, 0 approvals, merge commits only"
 applies = "all"
 detect = { kind = "ruleset" }
 
