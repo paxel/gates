@@ -10,6 +10,9 @@ name: Release gate
 # A caller with sonar-project.properties has a SonarQube Cloud project: its open issues and
 # hotspots to review are read too and count like alerts. A public project needs no token; a
 # private one passes sonar-token.
+# A release may be tagged on a pull request's branch and merged after it went through: a tagged
+# commit outside the default branch is judged by its open pull request's findings on top of the
+# default branch's. The caller's gate job grants pull-requests: read for that.
 on:
   workflow_call:
     inputs:
@@ -46,6 +49,7 @@ jobs:
     permissions:
       contents: read
       security-events: read
+      pull-requests: read
     steps:
       # The caller goes to src/ and gates beside it to .gates, so no tool that walks the
       # caller's tree ever sees gates' own files or its fixtures.
@@ -60,17 +64,32 @@ jobs:
           path: .gates
           persist-credentials: false
       - uses: ./.gates/actions/python-pin
+      - name: Release scope
+        id: scope
+        if: inputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: python3 .gates/scripts/release_scope.py --repo "$REPO" --sha "$SHA" --branch "$BRANCH" >> "$GITHUB_OUTPUT"
       - name: Open alerts
         env:
           GH_TOKEN: ${{ github.token }}
           ALERTS_TOKEN: ${{ secrets.alerts-token }}
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.event.repository.default_branch }}
+          PR: ${{ steps.scope.outputs.pull-request }}
         run: |
           [ -n "$ALERTS_TOKEN" ] || { echo "::error::no alerts-token: secret-scanning alerts cannot be read, so the gate cannot pass"; exit 1; }
-          # The default branch is what Scorecard, CodeQL and Sonar analyse; a release is cut from it.
+          # The default branch is what Scorecard, CodeQL and Sonar analyse; a tag off it adds its
+          # pull request, where CodeQL analysed the code being released.
           gh api --paginate "repos/$REPO/code-scanning/alerts?ref=refs/heads/$BRANCH&state=open&per_page=100" \
             --jq '.[]' > code.jsonl
+          if [ -n "$PR" ]; then
+            gh api --paginate "repos/$REPO/code-scanning/alerts?ref=refs/pull/$PR/merge&state=open&per_page=100" \
+              --jq '.[]' >> code.jsonl
+          fi
           # The API returns the leaked value in .secret; it never reaches the disk.
           GH_TOKEN="$ALERTS_TOKEN" gh api --paginate "repos/$REPO/secret-scanning/alerts?state=open&per_page=100" \
             --jq '.[] | del(.secret)' > secrets.jsonl
@@ -79,11 +98,14 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.sonar-token }}
           BRANCH: ${{ github.event.repository.default_branch }}
+          PR: ${{ steps.scope.outputs.pull-request }}
         run: |
           # sonar-project.properties means the repository has a SonarQube Cloud project; then its
           # findings must be readable. A code repository without the file is the audit's finding.
           if [ -f sonar-project.properties ]; then
-            python3 ../.gates/scripts/sonar_fetch.py --branch "$BRANCH" > ../sonar.jsonl
+            set -- --branch "$BRANCH"
+            [ -n "$PR" ] && set -- "$@" --pull-request "$PR"
+            python3 ../.gates/scripts/sonar_fetch.py "$@" > ../sonar.jsonl
           else
             echo "no sonar-project.properties: no SonarQube Cloud findings to read"
           fi

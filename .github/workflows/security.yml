@@ -16,6 +16,7 @@ jobs:
     permissions:
       contents: read
       security-events: read
+      pull-requests: read
     with:
       strict: true
       osv-exclude: fixtures
