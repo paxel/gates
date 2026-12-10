@@ -169,6 +169,17 @@ def k_ruleset(repo: Repo, d: dict[str, Any], s: dict[str, Any], c: Context) -> t
         return False, "missing " + ", ".join(sorted(missing))
     if not checks:
         return False, "no required status checks"
+    # A release tagged on a pull request's branch must land in the default branch's history.
+    methods = sorted(
+        {
+            str(m)
+            for r in repo.rules
+            if r.get("type") == "pull_request"
+            for m in (r.get("parameters") or {}).get("allowed_merge_methods") or ["merge", "squash", "rebase"]
+        }
+    )
+    if methods != ["merge"]:
+        return False, "merge methods " + ", ".join(methods) + ", not merge only"
     return True, f"{len(checks)} required checks"
 
 

@@ -62,7 +62,8 @@ whose head it is (CodeQL's alerts on its merge ref, its SonarQube Cloud findings
 the default branch's; a tag off the default branch without such a pull request fails. Such a
 commit must also have passed every check the default branch's ruleset requires, the guarantee a
 merge gives. A tagged commit of the default branch is judged by the default branch's findings,
-as before.
+as before. The default branch's ruleset allows merge commits only, so the released commit lands
+in the default branch's history; squash and rebase would leave the tag beside it.
 
 **README (Q9).** One badge row in a fixed order: CI · Security · CodeQL · Scorecard · Sonar
 quality gate · Coverage (per floor) · Fuzz · Release · License; Rust adds panic-free and

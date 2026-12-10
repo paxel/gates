@@ -16,7 +16,7 @@ CTX = checks.Context(gates=ROOT, latest_sha=SHA, latest_tag="v1.0.0")
 GOOD_RULES: list[dict[str, Any]] = [
     {"type": "deletion"},
     {"type": "non_fast_forward"},
-    {"type": "pull_request"},
+    {"type": "pull_request", "parameters": {"allowed_merge_methods": ["merge"]}},
     {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "ci"}]}},
 ]
 
@@ -71,6 +71,16 @@ class AuditChecksTest(unittest.TestCase):
         res = self.results(self.repo(rules=GOOD_RULES[:2]))["ruleset"]
         self.assertEqual(res.state, "drift")
         self.assertIn("pull_request", res.detail)
+
+    def test_ruleset_allows_merge_commits_only(self) -> None:
+        for methods in (["merge", "squash", "rebase"], ["squash"], None):
+            pr: dict[str, Any] = {"type": "pull_request", "parameters": {}}
+            if methods is not None:
+                pr["parameters"]["allowed_merge_methods"] = methods
+            rules = [r for r in GOOD_RULES if r["type"] != "pull_request"] + [pr]
+            res = self.results(self.repo(rules=rules))["ruleset"]
+            self.assertEqual(res.state, "drift", methods)
+            self.assertIn("not merge only", res.detail)
 
     def test_claude_md_must_only_point_at_agents_md(self) -> None:
         self.write({"AGENTS.md": "# rules\n", "CLAUDE.md": "@AGENTS.md\nmore\n"})
