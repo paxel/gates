@@ -12,7 +12,8 @@ name: Release gate
 # private one passes sonar-token.
 # A release may be tagged on a pull request's branch and merged after it went through: a tagged
 # commit outside the default branch is judged by its open pull request's findings on top of the
-# default branch's. The caller's gate job grants pull-requests: read for that.
+# default branch's, and must have passed every check the default branch's ruleset requires. The
+# caller's gate job grants pull-requests: read and checks: read for that.
 on:
   workflow_call:
     inputs:
@@ -50,6 +51,7 @@ jobs:
       contents: read
       security-events: read
       pull-requests: read
+      checks: read
     steps:
       # The caller goes to src/ and gates beside it to .gates, so no tool that walks the
       # caller's tree ever sees gates' own files or its fixtures.

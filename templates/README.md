@@ -27,8 +27,9 @@ tag of the version published by hand skips the publish: `pub-version` finds it o
 
 A release is tagged on the pull request's branch once its push tests are green, and the pull
 request is merged after the release went through. The release gate judges the tagged commit by
-that open pull request's findings and the default branch's; a tag off the default branch with
-no open pull request at its head fails. A tag on the default branch works as before.
+that open pull request's findings and the default branch's, and requires every check the
+default branch's ruleset requires to have passed on it; a tag off the default branch with no
+open pull request at its head fails. A tag on the default branch works as before.
 
 Secrets every repository sets: `GATES_ALERTS_TOKEN` (fine-grained, Secret scanning alerts: read)
 and `SQ_TOKEN` (SonarQube Cloud).

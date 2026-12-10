@@ -59,8 +59,10 @@ Dart team's reusable workflow; its badge is a distribution badge.
 branch, after every push test ran there, and merged once it went through. The release gate
 judges a tagged commit outside the default branch by the findings of the one open pull request
 whose head it is (CodeQL's alerts on its merge ref, its SonarQube Cloud findings), on top of
-the default branch's; a tag off the default branch without such a pull request fails. A tagged
-commit of the default branch is judged by the default branch's findings, as before.
+the default branch's; a tag off the default branch without such a pull request fails. Such a
+commit must also have passed every check the default branch's ruleset requires, the guarantee a
+merge gives. A tagged commit of the default branch is judged by the default branch's findings,
+as before.
 
 **README (Q9).** One badge row in a fixed order: CI · Security · CodeQL · Scorecard · Sonar
 quality gate · Coverage (per floor) · Fuzz · Release · License; Rust adds panic-free and

@@ -25,6 +25,7 @@ jobs:
       contents: read
       security-events: read
       pull-requests: read
+      checks: read
     with:
       version: ${{ needs.version.outputs.version }}
       osv-exclude: fixtures
