@@ -2,6 +2,11 @@
 
 Changes of released versions before the current one, newest first.
 
+## [1.6.1] - 2026-12-11
+
+### Fixed
+- The weekly Security template grants its gate job `pull-requests: read` and `checks: read`, which the release gate asks for since 1.5.0; a copy of the template without them fails before its first step ([gate-1067](https://github.com/paxel/gates/issues/97)).
+
 ## [1.6.0] - 2026-12-11
 
 ### Changed

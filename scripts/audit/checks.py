@@ -460,6 +460,11 @@ def badge_kinds(readme: str) -> list[str]:
     return kinds
 
 
+def squash(name: str) -> str:
+    """A badge name or text, lowercase and without spaces, hyphens or %20, for comparing."""
+    return name.lower().replace("%20", "").replace(" ", "").replace("-", "")
+
+
 def k_badges(repo: Repo, d: dict[str, Any], s: dict[str, Any], c: Context) -> tuple[bool, str]:
     readme = text(repo.root, "README.md")
     if readme is None:
@@ -473,10 +478,8 @@ def k_badges(repo: Repo, d: dict[str, Any], s: dict[str, Any], c: Context) -> tu
     row = [k for k in have if not k.startswith("other:")]
     collapsed = [k for i, k in enumerate(row) if k != "Coverage" or i == 0 or row[i - 1] != "Coverage"]
     extra = [k[6:] for k in have if k.startswith("other:")]
-    allowed = [str(x).lower() for x in b.get("distribution") or []]
-    foreign = [
-        u for u in extra if not any(a.replace(" ", "") in u.lower().replace("%20", "") for a in allowed)
-    ]
+    allowed = [squash(str(x)) for x in b.get("distribution") or []]
+    foreign = [u for u in extra if not any(a in squash(u) for a in allowed)]
     problems = []
     if collapsed != want:
         missing = [k for k in want if k not in collapsed]

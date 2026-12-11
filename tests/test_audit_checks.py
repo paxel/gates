@@ -204,6 +204,11 @@ class AuditChecksTest(unittest.TestCase):
             }
         )
         self.assertEqual(self.results(self.repo())["badges"].state, "present")
+        maven = "[![Maven Central](https://img.shields.io/maven-central/v/io.github.x/x)](https://central.sonatype.com/artifact/io.github.x/x)\n"
+        self.write({"README.md": badges + maven})
+        self.assertEqual(self.results(self.repo())["badges"].state, "present")
+        self.write({"README.md": badges + "![F-Droid](https://img.shields.io/f-droid/v/x)\n"})
+        self.assertEqual(self.results(self.repo())["badges"].state, "present")
         image = "![Image](https://img.shields.io/badge/image-ghcr.io-blue) ![cosign](https://img.shields.io/badge/cosign-signed-success)\n"
         self.write({"README.md": badges + image})
         self.assertEqual(self.results(self.repo())["badges"].state, "present")
