@@ -10,7 +10,7 @@
 #           "release"  repositories that publish releases (code repositories)
 # detect:   how the audit sees it; see scripts/audit/checks.py for each kind.
 
-version = "1.5.0"
+version = "1.6.0"
 default_branch = "summer"
 
 [active]
@@ -286,14 +286,14 @@ detect = { kind = "uses", file = "security.yml", workflows = ["release-gate.yml"
 [[checks]]
 id = "codeql"
 group = "Workflows"
-label = "CodeQL"
+label = "CodeQL on pull requests, weekly and on demand"
 applies = "all"
 detect = { kind = "uses", file = "codeql.yml", workflows = ["codeql.yml"] }
 
 [[checks]]
 id = "scorecard"
 group = "Workflows"
-label = "Scorecard, the same as templates/scorecard.yml"
+label = "Scorecard, the same as templates/scorecard.yml (weekly and on demand)"
 applies = "all"
 detect = { kind = "template", file = ".github/workflows/scorecard.yml", template = "templates/workflows/scorecard.yml" }
 

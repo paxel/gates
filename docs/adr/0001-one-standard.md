@@ -56,7 +56,7 @@ package is published to pub.dev by the release, last, after the GitHub release, 
 Dart team's reusable workflow; its badge is a distribution badge.
 
 **Releases from a pull request (since 1.5.0).** A release may be tagged on a pull request's
-branch, after every push test ran there, and merged once it went through. The release gate
+branch, after its checks ran there, and merged once it went through. The release gate
 judges a tagged commit outside the default branch by the findings of the one open pull request
 whose head it is (CodeQL's alerts on its merge ref, its SonarQube Cloud findings), on top of
 the default branch's; a tag off the default branch without such a pull request fails. Such a
@@ -64,6 +64,17 @@ commit must also have passed every check the default branch's ruleset requires, 
 merge gives. A tagged commit of the default branch is judged by the default branch's findings,
 as before. The default branch's ruleset allows merge commits only, so the released commit lands
 in the default branch's history; squash and rebase would leave the tag beside it.
+
+**When the workflows run (since 1.6.0).** Every test, CodeQL and SonarQube Cloud run on pull
+requests; a push to a branch runs nothing, since its pull request runs the same jobs. Code
+reaches the default branch only through a pull request, so it gets no run per commit: CI runs
+there once per merge, because SonarQube Cloud keeps the default branch's analysis and its badges
+current from it and needs the coverage the test jobs measure. CodeQL analyses the default branch
+weekly and on demand, since new queries find things in unchanged code; its findings there may be
+a week old after a merge. Scorecard runs weekly and on demand only: its score changes with a
+setting or a workflow, and its `branch_protection_rule` trigger fires for classic branch
+protection, which the rulesets replace. When a pull request is green and its milestone is
+finished, the release is tagged on it, or it is merged when no release is planned yet.
 
 **README (Q9).** One badge row in a fixed order: CI · Security · CodeQL · Scorecard · Sonar
 quality gate · Coverage (per floor) · Fuzz · Release · License; Rust adds panic-free and
