@@ -18,6 +18,8 @@ jobs:
     permissions:
       contents: read
       security-events: read
+      pull-requests: read
+      checks: read
     with:
       strict: true
     secrets:
