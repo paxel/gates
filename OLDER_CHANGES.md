@@ -2,6 +2,12 @@
 
 Changes of released versions before the current one, newest first.
 
+## [1.6.0] - 2026-12-11
+
+### Changed
+- The templates run the tests, CodeQL and SonarQube Cloud on pull requests and no longer on pushes: CI runs on the default branch once per merge so SonarQube Cloud's figures stay current, CodeQL analyses it weekly and on demand, and the content CI runs on pull requests only ([gate-1065](https://github.com/paxel/gates/issues/94)).
+- Scorecard runs weekly and on demand only; the audit requires every repository's copy to match ([gate-1065](https://github.com/paxel/gates/issues/94)).
+
 ## [1.5.0] - 2026-12-10
 
 ### Changed

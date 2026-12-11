@@ -4,11 +4,10 @@ All notable changes to gates are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [1.6.0]
+## [1.6.1]
 
-### Changed
-- The templates run the tests, CodeQL and SonarQube Cloud on pull requests and no longer on pushes: CI runs on the default branch once per merge so SonarQube Cloud's figures stay current, CodeQL analyses it weekly and on demand, and the content CI runs on pull requests only ([gate-1065](https://github.com/paxel/gates/issues/94)).
-- Scorecard runs weekly and on demand only; the audit requires every repository's copy to match ([gate-1065](https://github.com/paxel/gates/issues/94)).
+### Fixed
+- The weekly Security template grants its gate job `pull-requests: read` and `checks: read`, which the release gate asks for since 1.5.0; a copy of the template without them fails before its first step ([gate-1067](https://github.com/paxel/gates/issues/97)).
 
 ---
 
