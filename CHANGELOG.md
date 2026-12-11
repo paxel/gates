@@ -4,10 +4,10 @@ All notable changes to gates are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [1.6.1]
+## [1.6.2]
 
 ### Fixed
-- The weekly Security template grants its gate job `pull-requests: read` and `checks: read`, which the release gate asks for since 1.5.0; a copy of the template without them fails before its first step ([gate-1067](https://github.com/paxel/gates/issues/97)).
+- The audit's badge check accepts a distribution badge whose name has a space or a hyphen, such as Maven Central, instead of reporting it as a badge outside the row ([gate-1068](https://github.com/paxel/gates/issues/100)).
 
 ---
 
