@@ -6,7 +6,7 @@ name: CodeQL
 # config-file names a CodeQL config in the caller's repository, e.g. to keep vendored bundles
 # and built output out of the analysis with paths-ignore.
 # CodeQL has no Dart analysis; a Dart repository passes '[]' and gets the workflows analysed.
-# The same file is gates' own CodeQL run (push, pull request, weekly) on Python and actions.
+# The same file is gates' own CodeQL run (pull request, weekly, on demand) on Python and actions.
 on:
   workflow_call:
     inputs:
@@ -18,11 +18,10 @@ on:
         description: A CodeQL config file in the caller's repository, e.g. .github/codeql.yml.
         type: string
         default: ""
-  push:
-    branches: [summer]
   pull_request:
   schedule:
     - cron: "47 4 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
