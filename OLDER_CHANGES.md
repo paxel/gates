@@ -2,6 +2,11 @@
 
 Changes of released versions before the current one, newest first.
 
+## [1.6.2] - 2026-12-11
+
+### Fixed
+- The audit's badge check accepts a distribution badge whose name has a space or a hyphen, such as Maven Central, instead of reporting it as a badge outside the row ([gate-1068](https://github.com/paxel/gates/issues/100)).
+
 ## [1.6.1] - 2026-12-11
 
 ### Fixed
