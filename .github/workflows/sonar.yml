@@ -7,7 +7,9 @@ name: SonarQube Cloud
 # coverage/<part>.jacoco.xml for Java (with the compiled classes in coverage/<part>.classes and
 # coverage/<part>.test-classes for sonar.java.binaries and sonar.java.test.binaries), coverage/<part>.out for Go). Callers pin it:
 #   uses: paxel/gates/.github/workflows/sonar.yml@<sha> # vX.Y.Z
-#   secrets: { sonar-token: "${{ secrets.SQ_TOKEN }}" }
+#   secrets: { sonar-token: "${{ secrets.SQ_TOKEN || secrets.SONAR_TOKEN }}" }
+# A Dependabot run reads the Dependabot secrets, where the token may sit under SonarQube's own
+# name SONAR_TOKEN; the caller falls back to it when SQ_TOKEN is empty.
 # SonarQube Cloud's quality gate looks at new code only, so after the scan the job reads
 # every open issue and every hotspot to review and fails on each one that
 # code-scanning-ignores.toml does not accept: on a push those of the branch, on a pull request

@@ -50,4 +50,4 @@ jobs:
     needs: python
     uses: ./.github/workflows/sonar.yml
     secrets:
-      sonar-token: ${{ secrets.SQ_TOKEN }}
+      sonar-token: ${{ secrets.SQ_TOKEN || secrets.SONAR_TOKEN }}

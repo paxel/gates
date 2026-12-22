@@ -32,4 +32,5 @@ default branch's ruleset requires to have passed on it; a tag off the default br
 open pull request at its head fails. A tag on the default branch works as before.
 
 Secrets every repository sets: `GATES_ALERTS_TOKEN` (fine-grained, Secret scanning alerts: read)
-and `SQ_TOKEN` (SonarQube Cloud).
+and `SQ_TOKEN` (SonarQube Cloud). The sonar job reads `SONAR_TOKEN` when `SQ_TOKEN` is empty, for
+a Dependabot run whose Dependabot secret carries that name.
