@@ -5,8 +5,9 @@
 Run in the repository's root: reads sonar.projectKey from sonar-project.properties there, then
 looks the commit up among the default branch's analyses (by revision) and among the
 pull-request analyses (by head commit), so a release tagged on a pull request's branch is
-judged by that pull request's analysis. Every analysis of the commit must have passed its
-quality gate. The script runs no scan and takes no path from its arguments.
+judged by that pull request's analysis. On the branch only the commit's newest analysis counts,
+so a rerun that turns the gate green replaces a red one; every verdict found must have passed.
+The script runs no scan and takes no path from its arguments.
 
 A public project is read without a token; a private one needs SONAR_TOKEN in the environment.
 
@@ -29,9 +30,8 @@ PASSED = "OK"
 
 
 def branch_verdicts(get: Get, project: str, branch: str, sha: str) -> list[tuple[str, str]]:
-    """The quality gate of every analysis of the branch whose revision is the commit."""
+    """The quality gate of the branch's newest analysis of the commit (listed newest first)."""
     analyses = search(get, "api/project_analyses/search", {"project": project, "branch": branch}, "analyses")
-    found = []
     for analysis in analyses:
         if analysis.get("revision") != sha:
             continue
@@ -42,8 +42,8 @@ def branch_verdicts(get: Get, project: str, branch: str, sha: str) -> list[tuple
         status = (data.get("projectStatus") or {}).get("status")
         if not isinstance(status, str):
             raise ValueError("api/qualitygates/project_status: no status in the answer")
-        found.append((f"{branch}, analysis of {analysis.get('date')}", status))
-    return found
+        return [(f"{branch}, analysis of {analysis.get('date')}", status)]
+    return []
 
 
 def pull_request_verdicts(get: Get, project: str, sha: str) -> list[tuple[str, str]]:

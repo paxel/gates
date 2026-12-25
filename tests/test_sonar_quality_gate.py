@@ -94,6 +94,14 @@ class SonarQualityGateTest(unittest.TestCase):
         cloud = Cloud([analysis("a2", SHA)], [pull("16", SHA, "ERROR")], {"a2": "OK"})
         self.assertEqual(self.run_main(cloud)[0], 1)
 
+    def test_only_the_newest_analysis_of_the_commit_counts(self) -> None:
+        # SonarQube Cloud lists the newest analysis first: a green rerun replaces a red run.
+        both = [analysis("new", SHA), analysis("old", SHA)]
+        self.assertEqual(self.run_main(Cloud(both, gates={"new": "OK", "old": "ERROR"}))[0], 0)
+        code, err = self.run_main(Cloud(both, gates={"new": "ERROR", "old": "OK"}))
+        self.assertEqual(code, 1)
+        self.assertIn("ERROR", err)
+
     def test_a_commit_without_an_analysis_fails(self) -> None:
         cloud = Cloud([analysis("a1", OTHER)], [pull("7", OTHER, "OK")], {"a1": "OK"})
         code, err = self.run_main(cloud)

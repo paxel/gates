@@ -50,7 +50,7 @@ and the date live in the repository. From 1.2.0 to 1.6.2 the quality gate's own 
 fail the sonar job, because it cannot see what the file accepts; a release then went out with a
 red quality gate (coverage on new code). Since 1.7.0 a red quality gate fails the sonar job, and
 with it the merge, and the release needs a passed quality gate for the tagged commit, from its
-analysis on the default branch or on its pull request; a commit without an analysis is not
+newest analysis on the default branch or from its pull request; a commit without an analysis is not
 released. The ignore file cannot accept a red quality gate: it is turned green or it blocks.
 
 **Releases (Q7, Q8).** Every release file gets a build provenance attestation, the Sigstore
