@@ -9,7 +9,9 @@ name: Release gate
 # with "Secret scanning alerts: read"; without it the call is invalid and the run fails.
 # A caller with sonar-project.properties has a SonarQube Cloud project: its open issues and
 # hotspots to review are read too and count like alerts. A public project needs no token; a
-# private one passes sonar-token.
+# private one passes sonar-token. A release of such a caller also needs a passed SonarQube Cloud
+# quality gate for the tagged commit, from its analysis on the default branch or on its pull
+# request; a commit without an analysis is not released, and the gate runs no scan itself.
 # A release may be tagged on a pull request's branch and merged after it went through: a tagged
 # commit outside the default branch is judged by its open pull request's findings on top of the
 # default branch's, and must have passed every check the default branch's ruleset requires. The
@@ -120,6 +122,20 @@ jobs:
           set -- --code ../code.jsonl --secrets ../secrets.jsonl --ignores "$IGNORES"
           [ -f ../sonar.jsonl ] && set -- "$@" --sonar ../sonar.jsonl
           python3 ../.gates/scripts/alerts_gate.py "$@"
+      - name: SonarQube Cloud's quality gate passed for the released commit
+        # After a red findings gate too, so one run shows both.
+        if: ${{ !cancelled() && inputs.version != '' }}
+        working-directory: src
+        env:
+          SONAR_TOKEN: ${{ secrets.sonar-token }}
+          SHA: ${{ github.sha }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ -f sonar-project.properties ]; then
+            python3 ../.gates/scripts/sonar_quality_gate.py --sha "$SHA" --branch "$BRANCH"
+          else
+            echo "no sonar-project.properties: no SonarQube Cloud quality gate to read"
+          fi
 
   vulns:
     name: No known vulnerability, no licence outside the allowlist
