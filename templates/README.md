@@ -31,8 +31,9 @@ that open pull request's findings and the default branch's, and requires every c
 default branch's ruleset requires to have passed on it; a tag off the default branch with no
 open pull request at its head fails. A tag on the default branch works as before. Where the
 repository has a SonarQube Cloud project, the tagged commit also needs an analysis with a passed
-quality gate, on the default branch or on its pull request: a tag on the default branch waits
-for that commit's CI run.
+quality gate, on the default branch or on its pull request. Nothing waits for that analysis: tag
+a commit on the default branch only after its CI run has finished, or run the release again
+once it has.
 
 Secrets every repository sets: `GATES_ALERTS_TOKEN` (fine-grained, Secret scanning alerts: read)
 and `SQ_TOKEN` (SonarQube Cloud). The sonar job reads `SONAR_TOKEN` when `SQ_TOKEN` is empty, for

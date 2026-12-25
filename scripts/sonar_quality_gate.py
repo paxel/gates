@@ -81,7 +81,8 @@ def main(argv: Sequence[str], get: Get = fetch, properties: pathlib.Path = PROPE
     if not verdicts:
         print(
             f"::error::SonarQube Cloud has no analysis of {args.sha} in {project}: "
-            "a commit that was not analysed cannot be released",
+            "a commit that was not analysed cannot be released; while its CI run is still going, "
+            "run the release again once that run has finished",
             file=sys.stderr,
         )
         return 1
