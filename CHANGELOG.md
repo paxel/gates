@@ -4,11 +4,11 @@ All notable changes to gates are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [1.7.0]
+## [1.8.0]
 
 ### Changed
-- The CI template's sonar job reads `SONAR_TOKEN` when `SQ_TOKEN` is empty, so a Dependabot pull request whose secret has that name is scanned ([gate-1070](https://github.com/paxel/gates/issues/104)).
-- A red SonarQube Cloud quality gate fails the sonar job, and a release needs a passed quality gate for the tagged commit ([gate-1069](https://github.com/paxel/gates/issues/103)).
+- The sonar job stores no SonarQube Cloud token: it gets one for 30 minutes through its GitHub identity. The caller's sonar job in `ci.yml` needs `id-token: write` and passes no `sonar-token` any more; without both changes the workflow fails before its first step ([gate-1072](https://github.com/paxel/gates/issues/107)).
+- The audit no longer asks for the secret `SQ_TOKEN` ([gate-1072](https://github.com/paxel/gates/issues/107)).
 
 ---
 
