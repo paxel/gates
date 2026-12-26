@@ -7,9 +7,10 @@ name: SonarQube Cloud
 # coverage/<part>.jacoco.xml for Java (with the compiled classes in coverage/<part>.classes and
 # coverage/<part>.test-classes for sonar.java.binaries and sonar.java.test.binaries), coverage/<part>.out for Go). Callers pin it:
 #   uses: paxel/gates/.github/workflows/sonar.yml@<sha> # vX.Y.Z
-#   secrets: { sonar-token: "${{ secrets.SQ_TOKEN || secrets.SONAR_TOKEN }}" }
-# A Dependabot run reads the Dependabot secrets, where the token may sit under SonarQube's own
-# name SONAR_TOKEN; the caller falls back to it when SQ_TOKEN is empty.
+#   permissions: { contents: read, id-token: write }
+# No token is stored: SonarQube Cloud trades the job's GitHub OIDC identity for a token that can
+# analyse this one project for 30 minutes. That needs "Enable secretless analysis for GitHub
+# Actions" in the SonarQube Cloud organization and a project bound to the repository.
 # SonarQube Cloud's quality gate looks at new code only, so after the scan the job reads
 # every open issue and every hotspot to review and fails on each one that
 # code-scanning-ignores.toml does not accept: on a push those of the branch, on a pull request
@@ -24,9 +25,6 @@ on:
         description: The accepted findings file.
         type: string
         default: code-scanning-ignores.toml
-    secrets:
-      sonar-token:
-        required: true
 
 permissions:
   contents: read
@@ -35,6 +33,9 @@ jobs:
   sonar:
     name: SonarQube Cloud
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,13 +49,18 @@ jobs:
           pattern: coverage-*
           path: coverage
           merge-multiple: true
+      # The token goes to the scan alone, not into the environment of every later step.
+      - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
+        id: auth
+        with:
+          export-env: "false"
       - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         id: scan
         # A red quality gate fails the job in its last step, not here, so the findings are
         # listed and judged first.
         continue-on-error: true
         env:
-          SONAR_TOKEN: ${{ secrets.sonar-token }}
+          SONAR_TOKEN: ${{ steps.auth.outputs.sonar-token }}
         with:
           args: >-
             -Dsonar.qualitygate.wait=true
@@ -76,9 +82,9 @@ jobs:
           path: .gates
           persist-credentials: false
       - uses: ./.gates/actions/python-pin
+      # Read without a token: the scan's own may only analyse, and the projects are public.
       - name: No open SonarQube Cloud finding that is not accepted
         env:
-          SONAR_TOKEN: ${{ secrets.sonar-token }}
           IGNORES: ${{ inputs.ignores }}
           PULL_REQUEST: ${{ github.event.pull_request.number }}
           BRANCH: ${{ github.ref_name }}

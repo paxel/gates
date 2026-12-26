@@ -10,7 +10,7 @@
 #           "release"  repositories that publish releases (code repositories)
 # detect:   how the audit sees it; see scripts/audit/checks.py for each kind.
 
-version = "1.7.0"
+version = "1.8.0"
 default_branch = "summer"
 
 [active]
@@ -160,9 +160,9 @@ detect = { kind = "setting", keys = ["private_vulnerability_reporting"] }
 [[checks]]
 id = "secrets"
 group = "GitHub settings"
-label = "The Actions secrets a release and the sonar job need (names only)"
+label = "The Actions secrets a release needs (names only)"
 applies = "all"
-detect = { kind = "secrets", all = ["GATES_ALERTS_TOKEN"], code = ["SQ_TOKEN"] }
+detect = { kind = "secrets", all = ["GATES_ALERTS_TOKEN"] }
 
 [[checks]]
 id = "default-branch"

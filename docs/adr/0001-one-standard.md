@@ -53,6 +53,12 @@ with it the merge, and the release needs a passed quality gate for the tagged co
 newest analysis on the default branch or from its pull request; a commit without an analysis is not
 released. The ignore file cannot accept a red quality gate: it is turned green or it blocks.
 
+**No stored SonarQube Cloud token (since 1.8.0).** The sonar job trades its GitHub OIDC identity
+for a token that can analyse one project for 30 minutes (secretless analysis), so no repository
+stores a long-lived token. SonarQube Cloud's automatic analysis was rejected: it supports
+neither Dart nor coverage. The caller's sonar job grants `id-token: write`. A pull request from a
+fork gets no identity and cannot be analysed, as it could not read the secret before.
+
 **Releases (Q7, Q8).** Every release file gets a build provenance attestation, the Sigstore
 bundle and a CycloneDX SBOM; npm and PyPI packages get their registry's provenance;
 registry-only libraries attach their packages to the GitHub release. Since 1.3.0 a Dart
@@ -121,8 +127,9 @@ findings are accepted in every repository with that reason; Renovate is not used
   `GATES_ALERTS_TOKEN` (fine-grained, Secret scanning alerts: read) in every repository and
   fails without it. The audit needs `GATES_AUDIT_TOKEN` (read-only, plus Issues: read and
   write to open the drift issues). Since 1.3.0 the audit's check `secrets` asks for
-  `GATES_ALERTS_TOKEN` in every repository and `SQ_TOKEN` in every code repository, read by
-  name through Secrets: read, so a missing secret is drift before the first release fails.
+  `GATES_ALERTS_TOKEN` in every repository, read by name through Secrets: read, so a missing
+  secret is drift before the first release fails. Until 1.7.0 it asked every code repository for
+  `SQ_TOKEN` too.
 - A job that calls a reusable workflow cannot be allowed to fail, so the red fixtures run the
   composite actions as steps.
 - Every repository's required checks change their names when its callers move to the shared

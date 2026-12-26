@@ -285,19 +285,14 @@ class AuditChecksTest(unittest.TestCase):
                 self.assertEqual(res.state, "drift")
                 self.assertIn(detail, res.detail)
 
-    def test_the_secrets_a_code_repository_needs(self) -> None:
-        self.write({"Cargo.toml": "[package]\nname = 'x'\n"})
-        res = self.results(self.repo(settings={"secrets": ["GATES_ALERTS_TOKEN"]}))["secrets"]
-        self.assertEqual(res.state, "drift")
-        self.assertEqual(res.detail, "missing SQ_TOKEN")
-        res = self.results(self.repo(settings={"secrets": ["GATES_ALERTS_TOKEN", "SQ_TOKEN"]}))["secrets"]
-        self.assertEqual(res.state, "present")
-
-    def test_a_repository_without_code_needs_only_the_alerts_token(self) -> None:
-        res = self.results(self.repo(settings={"secrets": ["GATES_ALERTS_TOKEN"]}))["secrets"]
-        self.assertEqual(res.state, "present")
-        res = self.results(self.repo(settings={"secrets": []}))["secrets"]
-        self.assertEqual((res.state, res.detail), ("drift", "missing GATES_ALERTS_TOKEN"))
+    def test_every_repository_needs_the_alerts_token_and_no_sonar_token(self) -> None:
+        for files in ({}, {"Cargo.toml": "[package]\nname = 'x'\n"}):
+            with self.subTest(files=files):
+                self.write(files)
+                res = self.results(self.repo(settings={"secrets": ["GATES_ALERTS_TOKEN"]}))["secrets"]
+                self.assertEqual(res.state, "present")
+                res = self.results(self.repo(settings={"secrets": []}))["secrets"]
+                self.assertEqual((res.state, res.detail), ("drift", "missing GATES_ALERTS_TOKEN"))
 
     def test_secrets_that_could_not_be_listed_are_drift(self) -> None:
         settings = {"secrets": None, "unreadable": {"secrets": "HTTP 403"}}

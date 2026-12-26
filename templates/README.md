@@ -35,6 +35,7 @@ quality gate, on the default branch or on its pull request. Nothing waits for th
 a commit on the default branch only after its CI run has finished, or run the release again
 once it has.
 
-Secrets every repository sets: `GATES_ALERTS_TOKEN` (fine-grained, Secret scanning alerts: read)
-and `SQ_TOKEN` (SonarQube Cloud). The sonar job reads `SONAR_TOKEN` when `SQ_TOKEN` is empty, for
-a Dependabot run whose Dependabot secret carries that name.
+The secret every repository sets: `GATES_ALERTS_TOKEN` (fine-grained, Secret scanning alerts:
+read). The sonar job needs none: it grants `id-token: write`, and SonarQube Cloud gives it a token
+for 30 minutes. For that the organization enables secretless analysis for GitHub Actions, and the
+project is bound to its repository.
