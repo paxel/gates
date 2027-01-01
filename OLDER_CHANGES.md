@@ -2,6 +2,12 @@
 
 Changes of released versions before the current one, newest first.
 
+## [1.8.0] - 2026-12-26
+
+### Changed
+- The sonar job stores no SonarQube Cloud token: it gets one for 30 minutes through its GitHub identity. The caller's sonar job in `ci.yml` needs `id-token: write` and passes no `sonar-token` any more; without both changes the workflow fails before its first step ([gate-1072](https://github.com/paxel/gates/issues/107)).
+- The audit no longer asks for the secret `SQ_TOKEN` ([gate-1072](https://github.com/paxel/gates/issues/107)).
+
 ## [1.7.0] - 2026-12-25
 
 ### Changed
