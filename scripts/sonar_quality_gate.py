@@ -23,23 +23,35 @@ import pathlib
 import sys
 import urllib.error
 from collections.abc import Sequence
+from typing import Any
 
 from sonar_fetch import PROPERTIES, Get, fetch, project_key, search
 
 PASSED = "OK"
 
 
+def as_object(value: object, what: str) -> dict[str, Any]:
+    """The value as a JSON object; nothing else can be read."""
+    if not isinstance(value, dict):
+        raise ValueError(f"{what}: not a JSON object")
+    return value
+
+
 def branch_verdicts(get: Get, project: str, branch: str, sha: str) -> list[tuple[str, str]]:
     """The quality gate of the branch's newest analysis of the commit (listed newest first)."""
     analyses = search(get, "api/project_analyses/search", {"project": project, "branch": branch}, "analyses")
-    for analysis in analyses:
+    for item in analyses:
+        analysis = as_object(item, "api/project_analyses/search: an analysis")
         if analysis.get("revision") != sha:
             continue
         key = analysis.get("key")
         if not isinstance(key, str) or not key:
             raise ValueError("api/project_analyses/search: an analysis without a key")
         data = get("api/qualitygates/project_status", {"analysisId": key})
-        status = (data.get("projectStatus") or {}).get("status")
+        project_status = as_object(
+            data.get("projectStatus"), "api/qualitygates/project_status: projectStatus"
+        )
+        status = project_status.get("status")
         if not isinstance(status, str):
             raise ValueError("api/qualitygates/project_status: no status in the answer")
         return [(f"{branch}, analysis of {analysis.get('date')}", status)]
@@ -53,10 +65,13 @@ def pull_request_verdicts(get: Get, project: str, sha: str) -> list[tuple[str, s
     if not isinstance(pulls, list):
         raise ValueError("api/project_pull_requests/list: no pullRequests in the answer")
     found = []
-    for pull in pulls:
-        if not isinstance(pull, dict) or (pull.get("commit") or {}).get("sha") != sha:
+    for item in pulls:
+        pull = as_object(item, "api/project_pull_requests/list: a pull request")
+        commit = as_object(pull.get("commit") or {}, "api/project_pull_requests/list: commit")
+        if commit.get("sha") != sha:
             continue
-        status = (pull.get("status") or {}).get("qualityGateStatus")
+        pull_status = as_object(pull.get("status") or {}, "api/project_pull_requests/list: status")
+        status = pull_status.get("qualityGateStatus")
         if not isinstance(status, str):
             raise ValueError("api/project_pull_requests/list: a pull request without a quality gate status")
         found.append((f"pull request {pull.get('key')}", status))
