@@ -72,7 +72,7 @@ jobs:
           # The scanner writes this file once its report is uploaded; without it the failure
           # is the scan's own, not the quality gate's.
           test -f .scannerwork/report-task.txt || { echo "::error::the SonarQube Cloud scan did not upload its report"; exit 1; }
-          [ "$OUTCOME" = success ] || echo "::notice::SonarQube Cloud's quality gate did not pass; the findings are judged first, then it fails the job"
+          [ "$OUTCOME" = success ] || echo "::notice::SonarQube Cloud's quality gate did not pass or its verdict could not be read; the findings are judged first, then it fails the job"
 
       # gates comes after the scan, so SonarQube Cloud never analyses its files.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -95,8 +95,9 @@ jobs:
           python3 .gates/scripts/alerts_gate.py --sonar "$RUNNER_TEMP/sonar.jsonl" --ignores "$IGNORES"
       - name: SonarQube Cloud's quality gate passed
         # Runs after a red findings step too, so one run shows both. Without the report the
-        # failure is the scan's own, which the step above already reported.
+        # failure is the scan's own, which the step above already reported. The scan step also
+        # fails when it cannot read the verdict in time; that does not pass either.
         if: ${{ !cancelled() && steps.reached.outcome == 'success' && steps.scan.outcome != 'success' }}
         run: |
-          echo "::error::SonarQube Cloud's quality gate did not pass; it cannot be accepted in the ignore file, only turned green"
+          echo "::error::SonarQube Cloud's quality gate did not pass, or the scan could not read its verdict (see the scan step); a red quality gate cannot be accepted in the ignore file, only turned green"
           exit 1
