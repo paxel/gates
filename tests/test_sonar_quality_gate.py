@@ -122,6 +122,20 @@ class SonarQualityGateTest(unittest.TestCase):
         no_key = Cloud([{"revision": SHA}])
         self.assertEqual(self.run_main(no_key)[0], 2)
 
+    def test_an_answer_of_the_wrong_shape_is_exit_2(self) -> None:
+        self.assertEqual(self.run_main(Cloud(["a2"]))[0], 2)  # type: ignore[list-item]
+        self.assertEqual(self.run_main(Cloud(pulls=["16"]))[0], 2)  # type: ignore[list-item]
+        self.assertEqual(self.run_main(Cloud(pulls=[{"key": "16", "commit": SHA}]))[0], 2)
+        text_status = {"key": "16", "commit": {"sha": SHA}, "status": "OK"}
+        self.assertEqual(self.run_main(Cloud(pulls=[text_status]))[0], 2)
+
+        def text_project_status(path: str, params: dict[str, str]) -> dict[str, Any]:
+            if path == "api/qualitygates/project_status":
+                return {"projectStatus": "OK"}
+            return Cloud([analysis("a2", SHA)])(path, params)
+
+        self.assertEqual(self.run_main(text_project_status)[0], 2)
+
     def test_a_missing_project_key_or_argument_is_exit_2(self) -> None:
         self.properties.write_text("sonar.organization=paxel\n")
         self.assertEqual(self.run_main(Cloud())[0], 2)
